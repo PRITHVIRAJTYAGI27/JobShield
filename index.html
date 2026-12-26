@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobShield</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #131a33; --panel2: #1b2447; --ink: #eef1ff; --muted: #97a0cc; --line: #2a3566;
+    --brand: #4f8cff; --scam: #ff4d4d; --warn: #ffb020; --safe: #2ed38a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+  header { text-align: center; padding: 28px 16px 8px; }
+  header h1 { margin: 0; font-size: 36px; letter-spacing: .5px; }
+  header h1 span { color: var(--brand); }
+  header p { margin: 6px auto 0; color: var(--muted); max-width: 560px; }
+  main { max-width: 820px; margin: 0 auto; padding: 12px 16px 70px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  label { font-size: 13px; color: var(--muted); }
+  select, textarea { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; }
+  textarea { width: 100%; min-height: 170px; resize: vertical; line-height: 1.5; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; color: #fff; }
+  button.primary { background: var(--brand); }
+  button.mic { background: #3a4290; }
+  button.mic.rec { background: var(--scam); animation: pulse 1s infinite; }
+  button.ghost { background: var(--panel2); border: 1px solid var(--line); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  @keyframes pulse { 50% { opacity: .6; } }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 0; }
+  .chip { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  #status { min-height: 22px; font-size: 14px; margin-top: 10px; color: var(--muted); }
+  #status.err { color: var(--scam); } #status.ok { color: var(--safe); }
+  .hidden { display: none; }
+  .verdict { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .gauge { width: 130px; height: 130px; border-radius: 50%; display: grid; place-items: center; flex: none;
+           background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--panel2) 0); }
+  .gauge div { width: 100px; height: 100px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; text-align: center; }
+  .gauge b { font-size: 30px; line-height: 1; } .gauge small { color: var(--muted); font-size: 11px; display: block; }
+  .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-weight: 800; letter-spacing: 1px; font-size: 13px; color: #111; }
+  .badge.SCAM { background: var(--scam); color: #fff; } .badge.SUSPICIOUS { background: var(--warn); } .badge.LOOKS_SAFE { background: var(--safe); }
+  .summary { font-size: 18px; line-height: 1.45; margin-top: 8px; }
+  h3 { margin: 16px 0 6px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  ul.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  ul.list li { background: var(--panel2); border-radius: 10px; padding: 10px 12px 10px 38px; position: relative; line-height: 1.45; }
+  ul.list li::before { position: absolute; left: 12px; top: 10px; }
+  ul.flags li { border-left: 4px solid var(--scam); } ul.flags li::before { content: "🚩"; }
+  ul.safe li { border-left: 4px solid var(--safe); } ul.safe li::before { content: "✅"; }
+  ul.acts li { border-left: 4px solid var(--brand); } ul.acts li::before { content: "👉"; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .trace { font-size: 12px; color: var(--muted); }
+  .trace h4 { margin: 0 0 6px; color: var(--ink); font-size: 12px; }
+  .trace div { display: flex; justify-content: space-between; padding: 1px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 4px 16px 30px; }
+  footer a { color: var(--brand); }
+  .help { background: #2a1a1a; border: 1px solid #5c2a2a; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Job<span>Shield</span> 🛡️</h1>
+  <p>Got a job offer on WhatsApp, Telegram or email? Paste it or speak it. JobShield checks if it is a fake and tells you what to do, in your language.</p>
+</header>
+
+<main>
+  <div class="card">
+    <label for="offer">The job offer message</label>
+    <textarea id="offer" placeholder="Paste the offer text here (WhatsApp / SMS / email)…"></textarea>
+    <div class="chips">
+      <span class="chip" id="ex1">Try a scam example</span>
+      <span class="chip" id="ex2">Try a genuine-looking example</span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="mic" id="micBtn">🎤 Speak the offer</button>
+      <label for="lang" style="margin-left:6px">Result language</label>
+      <select id="lang"></select>
+      <button class="primary" id="goBtn" style="margin-left:auto">Check this offer</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="card hidden" id="result">
+    <div class="verdict">
+      <div class="gauge" id="gauge"><div><span><b id="riskNum">0</b><small>RISK / 100</small></span></div></div>
+      <div style="flex:1;min-width:240px">
+        <span class="badge" id="badge"></span>
+        <div class="summary" id="summary"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="ghost" id="listenBtn">🔊 Listen</button>
+          <button class="ghost" id="shareBtn">Copy result</button>
+        </div>
+        <audio id="player" class="hidden"></audio>
+      </div>
+    </div>
+
+    <h3>Red flags found</h3><ul class="list flags" id="flags"></ul>
+    <div id="safeWrap"><h3>Good signs</h3><ul class="list safe" id="safe"></ul></div>
+    <h3>What you should do</h3><ul class="list acts" id="acts"></ul>
+    <div class="help">Victim of a job scam? Call <b>1930</b> (national cyber crime helpline) or report at <b>cybercrime.gov.in</b>. Never pay anything to get a job.</div>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <div class="card trace hidden" id="traceCard"><h4>Sarvam trace (every call made for this check)</h4><div id="trace"></div></div>
+</main>
+
+<footer>
+  Built for the Sarvam Year-End Hackathon with <a href="https://docs.sarvam.ai" target="_blank" rel="noopener">Sarvam AI</a>:
+  Sarvam 105B (scam analysis), Saaras (voice input), Language ID, Sarvam Translate (your language) and Bulbul (read aloud).
+  JobShield is a guide, not a legal verdict: always verify a company on its official website.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const SCAM = "Congratulations! You are selected for Work From Home job at Global Tech Solutions Pvt Ltd. No interview needed. Earn Rs 3000 per day by simple typing work. To confirm your joining, pay Rs 1500 as registration fee and security deposit (refundable) via UPI. Share your Aadhaar and bank account number on WhatsApp +91 98XXXXXXXX or Telegram. Offer valid for 24 hours only! Contact hr.globaltechjobs@gmail.com";
+const GOOD = "Dear Priya, thank you for attending the technical interview for the Software Engineer Trainee role at Infosys Ltd, Mysuru campus. We are pleased to offer you the position with a CTC of Rs 3.6 LPA. Your joining date is 15 January 2027 at our Mysuru Development Center. Please find the offer letter attached and complete your onboarding on our official portal infosys.com/careers. For any queries, write to campus.hr@infosys.com. Regards, HR Team";
+let lastSpeak = "", lang = "en-IN", recorder = null, chunks = [], recTimer = null;
+
+function setStatus(m, k = "") { $("status").textContent = m; $("status").className = k; }
+function addTrace(items) {
+  (Array.isArray(items) ? items : [items]).forEach(i => {
+    if (!i) return; $("traceCard").classList.remove("hidden");
+    const d = document.createElement("div"); d.innerHTML = "<span>✅ " + i.product + "</span><span>" + (i.ms ? i.ms + " ms" : "") + "</span>";
+    $("trace").appendChild(d);
+  });
+}
+async function apiJson(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ("Request failed (" + r.status + ")"));
+  return data;
+}
+async function init() {
+  $("ex1").onclick = () => $("offer").value = SCAM;
+  $("ex2").onclick = () => $("offer").value = GOOD;
+  try {
+    const h = await (await fetch("/api/health")).json();
+    Object.entries(h.languages).forEach(([k, v]) => { const o = document.createElement("option"); o.value = k; o.textContent = v; if (k === "en-IN") o.selected = true; $("lang").appendChild(o); });
+    if (!h.key_loaded) setStatus("Server has no SARVAM_API_KEY. Add it to the .env file and restart.", "err");
+  } catch (e) { setStatus("Cannot reach the server. Is python app.py running?", "err"); }
+}
+
+/* voice input (Saaras) */
+$("micBtn").onclick = async () => {
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { setStatus("Use Chrome or Edge to record, or paste the text.", "err"); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = []; recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = async () => {
+      clearTimeout(recTimer); stream.getTracks().forEach(t => t.stop());
+      $("micBtn").classList.remove("rec"); $("micBtn").textContent = "🎤 Speak the offer";
+      setStatus("Understanding your voice with Sarvam Saaras…");
+      const fd = new FormData(); fd.append("audio", new Blob(chunks, { type: recorder.mimeType || "audio/webm" }), "speech.webm");
+      try {
+        const r = await fetch("/api/transcribe", { method: "POST", body: fd }); const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "Transcription failed");
+        $("offer").value = ($("offer").value ? $("offer").value + " " : "") + d.transcript; addTrace(d.trace);
+        setStatus("Got it. Edit if needed, then tap Check this offer.", "ok");
+      } catch (e) { setStatus(e.message, "err"); }
+    };
+    recorder.start(); $("micBtn").classList.add("rec"); $("micBtn").textContent = "⏹ Stop";
+    setStatus("Listening… read the offer aloud, then tap Stop (up to 25 seconds).");
+    recTimer = setTimeout(() => recorder.state === "recording" && recorder.stop(), 25000);
+  } catch (e) { setStatus("Microphone blocked. Allow it in the browser address bar.", "err"); }
+};
+
+/* analyse */
+$("goBtn").onclick = async () => {
+  const text = $("offer").value.trim(); lang = $("lang").value;
+  if (text.length < 25) { setStatus("Paste or speak the full offer message first.", "err"); return; }
+  $("goBtn").disabled = true; $("trace").innerHTML = ""; $("result").classList.add("hidden");
+  setStatus("Checking with Sarvam 105B and JobShield's scam rules…");
+  try {
+    const d = await apiJson("/api/analyze", { text, language: lang });
+    addTrace(d.trace); render(d); setStatus("Done.", "ok");
+  } catch (e) { setStatus(e.message, "err"); }
+  $("goBtn").disabled = false;
+};
+
+const LABEL = { SCAM: "LIKELY A SCAM", SUSPICIOUS: "SUSPICIOUS", LOOKS_SAFE: "LOOKS SAFE" };
+const COLOR = { SCAM: "var(--scam)", SUSPICIOUS: "var(--warn)", LOOKS_SAFE: "var(--safe)" };
+function fill(ul, items) { ul.innerHTML = ""; items.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); }); }
+function render(d) {
+  $("result").classList.remove("hidden");
+  $("riskNum").textContent = d.risk;
+  $("gauge").style.setProperty("--p", d.risk); $("gauge").style.setProperty("--c", COLOR[d.verdict]);
+  $("badge").textContent = LABEL[d.verdict]; $("badge").className = "badge " + d.verdict;
+  $("summary").textContent = d.summary;
+  fill($("flags"), d.red_flags.length ? d.red_flags : ["No clear red flags found."]);
+  $("safeWrap").classList.toggle("hidden", !d.safe_signs.length); fill($("safe"), d.safe_signs);
+  fill($("acts"), d.actions);
+  const names = { "hi-IN": "Hindi", "kn-IN": "Kannada", "ta-IN": "Tamil", "te-IN": "Telugu", "ml-IN": "Malayalam", "mr-IN": "Marathi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "en-IN": "English" };
+  $("meta").textContent = "Offer language detected: " + (names[d.detected_language] || d.detected_language || "unknown") +
+    " · AI score " + (d.ai_risk ?? "n/a") + " · Rule-check score " + d.rule_score + (d.emails.length ? " · Emails found: " + d.emails.join(", ") : "");
+  lastSpeak = d.summary + " " + d.red_flags.slice(0, 3).join(". ") + ". " + d.actions.slice(0, 2).join(". ");
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+/* read aloud (Bulbul) */
+$("listenBtn").onclick = async () => {
+  $("listenBtn").disabled = true; setStatus("Generating voice with Sarvam Bulbul…");
+  try {
+    const d = await apiJson("/api/speak", { text: lastSpeak, language: lang }); addTrace(d.trace);
+    const p = $("player"); p.src = "data:" + d.mime + ";base64," + d.audio; await p.play(); setStatus("Playing.", "ok");
+  } catch (e) { setStatus(e.message, "err"); }
+  $("listenBtn").disabled = false;
+};
+$("shareBtn").onclick = () => {
+  const t = "JobShield result: " + $("badge").textContent + " (" + $("riskNum").textContent + "/100)\n" + $("summary").textContent;
+  navigator.clipboard.writeText(t); setStatus("Copied.", "ok");
+};
+init();
+</script>
+</body>
+</html>
